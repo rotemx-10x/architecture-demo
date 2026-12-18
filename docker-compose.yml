@@ -1,0 +1,36 @@
+# Databases for the architecture demo.
+# Host ports are 5434 / 27018 so they don't clash with other Postgres / Mongo instances on this machine.
+services:
+  postgres:
+    image: postgres:17
+    container_name: arch-demo-postgres
+    environment:
+      POSTGRES_USER: demo
+      POSTGRES_PASSWORD: demo
+      POSTGRES_DB: products_db
+    ports:
+      - "5434:5432"
+    volumes:
+      - arch-demo-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U demo -d products_db"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  mongo:
+    image: mongo:8
+    container_name: arch-demo-mongo
+    ports:
+      - "27018:27017"
+    volumes:
+      - arch-demo-mongodata:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  arch-demo-pgdata:
+  arch-demo-mongodata:
